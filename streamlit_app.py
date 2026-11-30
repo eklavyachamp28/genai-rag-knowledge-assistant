@@ -19,5 +19,10 @@ if st.button("Ask", type="primary"):
             st.subheader("Sources")
             for cite in result["citations"]:
                 st.write(f'{cite["source"]} · chunk {cite["chunk"]} · score {cite["score"]:.3f}')
+        except requests.HTTPError as exc:
+            if exc.response.status_code == 400:
+                st.error("The API rejected the question. Check that documents are indexed and try again.")
+            else:
+                st.error(f"The API returned HTTP {exc.response.status_code}.")
         except requests.RequestException as exc:
             st.error(f"Could not reach API: {exc}")
