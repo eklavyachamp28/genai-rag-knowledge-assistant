@@ -24,5 +24,7 @@ if st.button("Ask", type="primary"):
                 st.error("The API rejected the question. Check that documents are indexed and try again.")
             else:
                 st.error(f"The API returned HTTP {exc.response.status_code}.")
+        except requests.exceptions.JSONDecodeError:
+            st.error("The API returned invalid JSON. Check the API URL in the sidebar.")
         except requests.RequestException as exc:
             st.error(f"Could not reach API: {exc}")
