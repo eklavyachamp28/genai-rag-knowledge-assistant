@@ -4,12 +4,14 @@ import requests
 st.set_page_config(page_title="Knowledge Assistant", page_icon="📚")
 st.title("RAG Knowledge Assistant")
 st.caption("Ask questions over documents indexed by the FastAPI service.")
-api = st.sidebar.text_input("API URL", "http://127.0.0.1:8000")
+api = st.sidebar.text_input("API URL", "http://127.0.0.1:8000").strip().rstrip("/")
 question = st.text_area("Your question")
 top_k = st.slider("Retrieved passages", 1, 10, 3)
 if st.button("Ask", type="primary"):
     if not question.strip():
         st.warning("Enter a question first.")
+    elif not api:
+        st.warning("Enter the API URL in the sidebar.")
     else:
         try:
             response = requests.post(f"{api}/ask", json={"question": question, "top_k": top_k}, timeout=30)
