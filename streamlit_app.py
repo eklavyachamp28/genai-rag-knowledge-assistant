@@ -18,9 +18,12 @@ if st.button("Ask", type="primary"):
             response.raise_for_status()
             result = response.json()
             st.markdown(result["answer"])
-            st.subheader("Sources")
-            for cite in result["citations"]:
-                st.write(f'{cite["source"]} · chunk {cite["chunk"]} · score {cite["score"]:.3f}')
+            if result["citations"]:
+                st.subheader("Sources")
+                for cite in result["citations"]:
+                    st.write(f'{cite["source"]} · chunk {cite["chunk"]} · score {cite["score"]:.3f}')
+            else:
+                st.caption("No sources were cited for this response.")
         except requests.HTTPError as exc:
             if exc.response.status_code == 400:
                 st.error("The API rejected the question. Check that documents are indexed and try again.")
