@@ -6,6 +6,7 @@ No external LLM API is needed: the answer is extractive and source-grounded.
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import TypedDict
+from uuid import uuid4
 from langchain_core.documents import Document
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
@@ -29,7 +30,7 @@ class DenseRAG:
             raise ValueError("texts and sources must be nonempty and equal-length")
         docs = [Document(page_content=t, metadata={"source": s}) for t, s in zip(texts, sources)]
         embeddings = HuggingFaceEmbeddings(model_name=model)
-        store = Chroma.from_documents(docs, embedding=embeddings, collection_name="knowledge_assistant")
+        store = Chroma.from_documents(docs, embedding=embeddings, collection_name=f"knowledge_assistant_{uuid4().hex}")
         return cls(store=store)
 
     def ask(self, question: str, k: int = 3) -> dict:
