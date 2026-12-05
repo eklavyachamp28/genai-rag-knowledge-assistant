@@ -28,7 +28,13 @@ class DenseRAG:
     def from_texts(cls, texts: list[str], sources: list[str], model: str = "sentence-transformers/all-MiniLM-L6-v2"):
         if not texts or len(texts) != len(sources):
             raise ValueError("texts and sources must be nonempty and equal-length")
-        docs = [Document(page_content=t, metadata={"source": s}) for t, s in zip(texts, sources)]
+        docs = [
+            Document(page_content=text, metadata={"source": source})
+            for text, source in zip(texts, sources)
+            if text.strip()
+        ]
+        if not docs:
+            raise ValueError("Provide at least one nonblank document")
         embeddings = HuggingFaceEmbeddings(model_name=model)
         store = Chroma.from_documents(docs, embedding=embeddings, collection_name=f"knowledge_assistant_{uuid4().hex}")
         return cls(store=store)
