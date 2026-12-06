@@ -62,3 +62,7 @@ print(rag.ask("What does RAG do?"))
 `rag_evaluation.py` reports **Recall@k**, **MRR@k**, **Precision@k**, and **nDCG@k**. Pass ranked source IDs and labeled relevant source IDs to `evaluate_retrieval`. For example, `evaluate_retrieval([{"retrieved": ["guide.md", "faq.md"], "relevant": ["guide.md"]}], k=2)` returns recall, MRR, and nDCG of `1.0` and precision of `0.5`.
 
 `lexical_groundedness` is a separate lexical-overlap proxy. The proxy is *not* a validated LLM-as-judge or faithfulness metric. Benchmark results have not been established. Existing TF-IDF API remains the default lightweight baseline.
+
+## Replaying ingestion requests
+
+`POST /ingest` appends chunks to the current index. It does not replace an existing document with the same name. Replaying a successful request can produce duplicate passages and citations, so avoid blind retries after an ambiguous response. To replace a local corpus, restart the API with the updated startup documents in `RAG_DOCS_DIR`.
