@@ -12,3 +12,12 @@ def test_retrieval_metrics():
 
 def test_groundedness_proxy():
     assert lexical_groundedness("claim accepted", ["claim accepted today"]) == 1.0
+
+
+def test_duplicate_hits_do_not_consume_rank_slots():
+    metrics = evaluate_retrieval(
+        [{"retrieved": ["a", "a", "b"], "relevant": ["a", "b"]}], k=2
+    )
+    assert metrics["recall_at_k"] == 1.0
+    assert metrics["precision_at_k"] == 1.0
+    assert metrics["ndcg_at_k"] == 1.0
