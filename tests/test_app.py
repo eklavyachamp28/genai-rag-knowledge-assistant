@@ -10,3 +10,21 @@ def test_startup_with_blank_documents(monkeypatch, tmp_path):
 
     with TestClient(app.app) as client:
         assert client.get("/health").json() == {"status": "ok", "indexed_chunks": 0}
+
+
+def test_startup_distinguishes_files_with_the_same_name(monkeypatch, tmp_path):
+    for subdirectory in ("billing", "shipping"):
+        folder = tmp_path / subdirectory
+        folder.mkdir()
+        (folder / "policy.md").write_text(
+            f"{subdirectory} policy applies to orders", encoding="utf-8"
+        )
+    monkeypatch.setenv("RAG_DOCS_DIR", str(tmp_path))
+    monkeypatch.setattr(app, "kb", app.KnowledgeBase())
+
+    with TestClient(app.app) as client:
+        result = client.post("/ask", json={"question": "policy orders", "top_k": 2})
+        assert result.status_code == 200
+        assert {item["source"] for item in result.json()["citations"]} == {
+            "billing/policy.md", "shipping/policy.md"
+        }
