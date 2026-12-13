@@ -29,3 +29,15 @@ def test_search_keeps_ingestion_order_for_tied_scores():
     assert [hit["source"] for hit in kb.search("shipping", top_k=2)] == [
         "first.txt", "second.txt"
     ]
+
+
+def test_failed_initial_ingestion_leaves_index_available_for_retry():
+    import pytest
+
+    kb = KnowledgeBase()
+    with pytest.raises(ValueError, match="empty vocabulary"):
+        kb.add_documents([{"name": "stopwords.txt", "text": "the and is"}])
+    assert not kb.chunks
+
+    kb.add_documents([{"name": "policy.txt", "text": "Shipping happens Monday"}])
+    assert kb.answer("shipping")["citations"][0]["source"] == "policy.txt"
