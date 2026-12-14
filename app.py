@@ -21,12 +21,13 @@ class AskRequest(BaseModel):
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     folder = Path(os.getenv("RAG_DOCS_DIR", "data"))
+    analyze = kb.vectorizer.build_analyzer()
     docs = []
     for path in sorted(folder.rglob("*")):
         if not path.is_file() or path.suffix.lower() not in {".txt", ".md"}:
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
-        if text.strip():
+        if analyze(text):
             docs.append({"name": path.relative_to(folder).as_posix(), "text": text})
     if docs:
         kb.add_documents(docs)

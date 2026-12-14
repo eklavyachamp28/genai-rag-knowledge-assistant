@@ -42,3 +42,12 @@ def test_unrelated_question_returns_no_citations(monkeypatch, tmp_path):
         result = client.post("/ask", json={"question": "How do volcanoes erupt?"})
         assert result.status_code == 200
         assert result.json()["citations"] == []
+
+
+def test_startup_skips_documents_without_indexable_terms(monkeypatch, tmp_path):
+    (tmp_path / "stopwords.md").write_text("the and is", encoding="utf-8")
+    monkeypatch.setenv("RAG_DOCS_DIR", str(tmp_path))
+    monkeypatch.setattr(app, "kb", app.KnowledgeBase())
+
+    with TestClient(app.app) as client:
+        assert client.get("/health").json() == {"status": "ok", "indexed_chunks": 0}
