@@ -21,3 +21,11 @@ def test_duplicate_hits_do_not_consume_rank_slots():
     assert metrics["recall_at_k"] == 1.0
     assert metrics["precision_at_k"] == 1.0
     assert metrics["ndcg_at_k"] == 1.0
+
+
+def test_precision_counts_unfilled_result_slots():
+    metrics = evaluate_retrieval(
+        [{"retrieved": ["source"], "relevant": ["source"]}], k=4
+    )
+    assert metrics["precision_at_k"] == 0.25
+    assert metrics["recall_at_k"] == 1.0
