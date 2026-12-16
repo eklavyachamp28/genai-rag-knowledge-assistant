@@ -29,3 +29,13 @@ def test_precision_counts_unfilled_result_slots():
     )
     assert metrics["precision_at_k"] == 0.25
     assert metrics["recall_at_k"] == 1.0
+
+
+def test_metrics_when_no_source_is_relevant():
+    metrics = evaluate_retrieval([{"retrieved": ["a"], "relevant": []}], k=2)
+    assert metrics == {
+        "recall_at_k": 1.0,
+        "mrr_at_k": 0.0,
+        "precision_at_k": 0.0,
+        "ndcg_at_k": 0.0,
+    }
