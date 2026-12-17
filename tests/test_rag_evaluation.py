@@ -39,3 +39,9 @@ def test_metrics_when_no_source_is_relevant():
         "precision_at_k": 0.0,
         "ndcg_at_k": 0.0,
     }
+
+
+def test_reciprocal_rank_ignores_relevant_sources_beyond_cutoff():
+    case = {"retrieved": ["unrelated", "relevant"], "relevant": ["relevant"]}
+    assert evaluate_retrieval([case], k=1)["mrr_at_k"] == 0.0
+    assert evaluate_retrieval([case], k=2)["mrr_at_k"] == 0.5
