@@ -45,3 +45,10 @@ def test_reciprocal_rank_ignores_relevant_sources_beyond_cutoff():
     case = {"retrieved": ["unrelated", "relevant"], "relevant": ["relevant"]}
     assert evaluate_retrieval([case], k=1)["mrr_at_k"] == 0.0
     assert evaluate_retrieval([case], k=2)["mrr_at_k"] == 0.5
+
+
+def test_ndcg_penalizes_a_relevant_source_at_rank_two():
+    import math
+
+    case = {"retrieved": ["unrelated", "relevant"], "relevant": ["relevant"]}
+    assert evaluate_retrieval([case], k=2)["ndcg_at_k"] == 1 / math.log2(3)
