@@ -51,3 +51,14 @@ def test_startup_skips_documents_without_indexable_terms(monkeypatch, tmp_path):
 
     with TestClient(app.app) as client:
         assert client.get("/health").json() == {"status": "ok", "indexed_chunks": 0}
+
+
+def test_question_before_ingestion_reports_missing_index(monkeypatch, tmp_path):
+    monkeypatch.setenv("RAG_DOCS_DIR", str(tmp_path))
+    monkeypatch.setattr(app, "kb", app.KnowledgeBase())
+
+    with TestClient(app.app) as client:
+        response = client.post("/ask", json={"question": "What is the policy?"})
+
+    assert response.status_code == 400
+    assert "ingest" in response.json()["detail"].lower()
